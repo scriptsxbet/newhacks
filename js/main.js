@@ -399,10 +399,10 @@ function applyLanguage(lang, showLoader = false) {
 
         if (telegramLink && youtubeLink) {
             if (lang === "ar") {
-                telegramLink.href = "https://t.me/NoxirTools";
+                telegramLink.href = "https://t.me/tools1xHacks";
                 youtubeLink.href = "https://www.youtube.com/channel/UCTipDZkt5inMe40hLL4Nh_g/";
             } else {
-                telegramLink.href = "https://t.me/NoxirTools";
+                telegramLink.href = "https://t.me/tools1xHacks";
                 youtubeLink.href = "https://www.youtube.com/channel/UCTipDZkt5inMe40hLL4Nh_g/";
             }
         }
