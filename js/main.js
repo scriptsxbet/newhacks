@@ -721,50 +721,63 @@ if (tutorialVideo) {
     });
 
     let isDraggingProgress = false;
+    let tutorialProgressRect = null;
+
+    function cacheTutorialProgressRect() {
+        if (tutorialProgressBox) {
+            tutorialProgressRect = tutorialProgressBox.getBoundingClientRect();
+        }
+    }
 
     function updateTutorialSeek(clientX) {
-        const rect = tutorialProgressBox.getBoundingClientRect();
+        const rect = tutorialProgressRect || (tutorialProgressRect = tutorialProgressBox.getBoundingClientRect());
+        if (!rect.width || !tutorialVideo.duration) return;
 
         let percent = (clientX - rect.left) / rect.width;
-
         percent = Math.max(0, Math.min(1, percent));
 
         tutorialVideo.currentTime = percent * tutorialVideo.duration;
-
         tutorialProgressBar.style.width = `${percent * 100}%`;
 
         if (tutorialProgressThumb) {
             tutorialProgressThumb.style.left = `${percent * 100}%`;
         }
     }
+
     tutorialProgressThumb.addEventListener("mousedown", e => {
         isDraggingProgress = true;
+        cacheTutorialProgressRect();
         e.preventDefault();
     });
 
     document.addEventListener("mousemove", e => {
         if (!isDraggingProgress) return;
-
         updateTutorialSeek(e.clientX);
     });
 
     document.addEventListener("mouseup", () => {
         isDraggingProgress = false;
+        tutorialProgressRect = null;
     });
 
     tutorialProgressThumb.addEventListener("touchstart", () => {
         isDraggingProgress = true;
+        cacheTutorialProgressRect();
     }, { passive: true });
 
     document.addEventListener("touchmove", e => {
         if (!isDraggingProgress) return;
-
         updateTutorialSeek(e.touches[0].clientX);
     }, { passive: true });
 
     document.addEventListener("touchend", () => {
         isDraggingProgress = false;
+        tutorialProgressRect = null;
     });
+
+    window.addEventListener("resize", () => {
+        tutorialProgressRect = null;
+    }, { passive: true });
 
 
 }
@@ -783,7 +796,18 @@ function toggleScrollTopBtn() {
 }
 
 if (scrollTopBtn) {
-    window.addEventListener("scroll", toggleScrollTopBtn);
+    let scrollTopUpdatePending = false;
+
+    window.addEventListener("scroll", () => {
+        if (scrollTopUpdatePending) return;
+
+        scrollTopUpdatePending = true;
+        requestAnimationFrame(() => {
+            toggleScrollTopBtn();
+            scrollTopUpdatePending = false;
+        });
+    }, { passive: true });
+
     window.addEventListener("load", toggleScrollTopBtn);
 
     scrollTopBtn.addEventListener("click", () => {
@@ -841,8 +865,10 @@ if (scrollTopBtn) {
                 return;
             }
 
+            // Read the content height before changing classes/styles to avoid a forced synchronous layout.
+            const targetAnswerHeight = answer.scrollHeight + 80;
             item.classList.add("active");
-            answer.style.maxHeight = (answer.scrollHeight + 80) + "px";
+            answer.style.maxHeight = targetAnswerHeight + "px";
 
             setTimeout(() => {
                 answer.scrollIntoView({
@@ -919,13 +945,15 @@ if (scrollTopBtn) {
         }
 
         let isDraggingFaqProgress = false;
+        let faqProgressRect = null;
 
         function seek(clientX) {
             if (!video.duration || !progressBox) return;
 
-            const rect = progressBox.getBoundingClientRect();
-            const percent = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+            const rect = faqProgressRect || (faqProgressRect = progressBox.getBoundingClientRect());
+            if (!rect.width) return;
 
+            const percent = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
             video.currentTime = percent * video.duration;
 
             if (progressBar) progressBar.style.width = `${percent * 100}%`;
@@ -935,12 +963,14 @@ if (scrollTopBtn) {
         if (progressThumb) {
             progressThumb.addEventListener("mousedown", e => {
                 isDraggingFaqProgress = true;
+                faqProgressRect = progressBox ? progressBox.getBoundingClientRect() : null;
                 e.preventDefault();
                 e.stopPropagation();
             });
 
             progressThumb.addEventListener("touchstart", e => {
                 isDraggingFaqProgress = true;
+                faqProgressRect = progressBox ? progressBox.getBoundingClientRect() : null;
                 e.stopPropagation();
             }, { passive: true });
         }
@@ -952,6 +982,7 @@ if (scrollTopBtn) {
 
         document.addEventListener("mouseup", () => {
             isDraggingFaqProgress = false;
+            faqProgressRect = null;
         });
 
         document.addEventListener("touchmove", e => {
@@ -961,7 +992,12 @@ if (scrollTopBtn) {
 
         document.addEventListener("touchend", () => {
             isDraggingFaqProgress = false;
+            faqProgressRect = null;
         });
+
+        window.addEventListener("resize", () => {
+            faqProgressRect = null;
+        }, { passive: true });
     });
 })();
 
